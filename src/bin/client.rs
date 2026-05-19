@@ -1,13 +1,13 @@
 use futures_util::SinkExt;
 use futures_util::stream::StreamExt;
-use std::net::ToSocketAddrs; // subtle dependency trait adjustment helper
+use http::Uri;
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio_websockets::{ClientBuilder, Message, Uri};
+use tokio_websockets::{ClientBuilder, Message};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (mut ws_stream, _) =
-        ClientBuilder::from_uri(Uri::from_static("ws://127.0.0.1:2000"))
+        ClientBuilder::from_uri(Uri::from_static("ws://127.0.0.1:8080"))
             .connect()
             .await?;
 
@@ -31,7 +31,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             incoming = ws_stream.next() => {
                 match incoming {
                     Some(Ok(msg)) => {
-                        if let Ok(text) = msg.to_text() {
+                        if let Ok(text) = msg.as_text() {
                             println!("{text}");
                         }
                     }
